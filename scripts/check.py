@@ -54,7 +54,7 @@ def corpus():
                 b'a'*30+r.randbytes(100),3,[r.randbytes(r.randrange(32)) for _ in range(64)],
                 items,queries,removes+removes[:5])
 def run(lanes):
-    path=Path('build/test.bin')
+    path=Path(f'build/test-{__import__("os").getpid()}.bin')
     total=0
     for j,c in enumerate(corpus()):
         path.write_bytes(encode(*c))
