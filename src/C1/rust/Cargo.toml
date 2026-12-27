@@ -1,0 +1,9 @@
+[package]
+name = "study-rust-c1"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ahash = "=0.8.12"
+rustc-hash = "=2.1.3"

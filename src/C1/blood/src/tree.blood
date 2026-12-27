@@ -1,0 +1,215 @@
+namespace suite
+
+// Every entry in an internal page pairs the maximum key of a subtree
+// with its page index. Leaves use the same slots to hold nonzero values.
+priv struct Page {
+    keys: [i64; 64] = [0; 64]
+    slots: [u64; 64] = [0; 64]
+    len: u64 = 0
+    prev: u64 = 0
+    next: u64 = 0
+}
+
+priv struct Tree {
+    pages: Vec<Page>
+    root: u64 = 1
+    height: u64 = 0
+    size: u64 = 0
+}
+
+priv fn new_tree() -> Tree {
+    // Index zero is reserved as a sentinel for missing siblings.
+    Tree { pages: [Page {}, Page {}] }
+}
+
+priv fn Page.maximum(p: Page) -> i64 { p.keys[p.len - 1] }
+
+priv fn Page.lower_bound(p: Page, key: i64) -> u64 {
+    // Retain a possible final predecessor and halve the search span
+    // independently of the comparison. The last test handles equality.
+    if p.len == 0 { return 0 }
+    let base: u64 = 0
+    let size = p.len
+    while size > 1 {
+        let half = size / 2
+        let mid = base + half
+        base = if p.keys[mid] < key { mid } else { base }
+        size -= half
+    }
+    if p.keys[base] < key { base + 1 } else { base }
+}
+
+priv fn Page.child(p: Page, key: i64) -> u64 {
+    let i = p.lower_bound(key)
+    if i == p.len { i - 1 } else { i }
+}
+
+priv fn Page.insert(mut p: Page, at: u64, key: i64, slot: u64) {
+    std.slice.copy_within(mut p.keys, at + 1, at, p.len - at)
+    std.slice.copy_within(mut p.slots, at + 1, at, p.len - at)
+    p.keys[at] = key
+    p.slots[at] = slot
+    p.len += 1
+}
+
+priv fn Page.erase(mut p: Page, at: u64) {
+    p.len -= 1
+    std.slice.copy_within(mut p.keys, at, at + 1, p.len - at)
+    std.slice.copy_within(mut p.slots, at, at + 1, p.len - at)
+}
+
+priv fn tree_get(t: Tree, key: i64) -> u64 {
+    let page = t.root
+    for _ in 0..t.height {
+        let at = t.pages[page].child(key)
+        page = t.pages[page].slots[at]
+    }
+    let at = t.pages[page].lower_bound(key)
+    if at < t.pages[page].len && t.pages[page].keys[at] == key {
+        t.pages[page].slots[at]
+    } else {
+        0
+    }
+}
+
+// Split a full page in place, returning its new right sibling. Keep
+// integer indices, never references, across growth of the page arena.
+priv fn Tree.split(mut t: Tree, left: u64) -> u64 {
+    let next = t.pages[left].next
+    let right = t.pages.len()
+    let page = Page { prev: left, next, len: 32 }
+    for i in 0..32 {
+        page.keys[i] = t.pages[left].keys[i + 32]
+        page.slots[i] = t.pages[left].slots[i + 32]
+    }
+    t.pages.push(move page)
+    t.pages[left].len = 32
+    t.pages[left].next = right
+    if next != 0 { t.pages[next].prev = right }
+    right
+}
+
+priv fn Tree.refresh(mut t: Tree, parent: u64, at: u64) {
+    let child = t.pages[parent].slots[at]
+    let key = t.pages[child].maximum()
+    t.pages[parent].keys[at] = key
+}
+
+// A return value of zero means a new key. The caller handles splitting
+// immediately on return, before any other operation visits the page.
+priv fn Tree.put_at(mut t: Tree, page: u64, height: u64, key: i64, value: u64) -> u64 {
+    if height == 0 {
+        let at = t.pages[page].lower_bound(key)
+        if at < t.pages[page].len && t.pages[page].keys[at] == key {
+            let old = t.pages[page].slots[at]
+            t.pages[page].slots[at] = value
+            return old
+        }
+        t.pages[page].insert(at, key, value)
+        return 0
+    }
+    let at = t.pages[page].child(key)
+    let child = t.pages[page].slots[at]
+    let old = t.put_at(child, height - 1, key, value)
+    if t.pages[child].len == 64 {
+        let right = t.split(child)
+        let max_key = t.pages[right].maximum()
+        t.pages[page].insert(at + 1, max_key, right)
+        t.refresh(page, at)
+    } else if key > t.pages[page].keys[at] {
+        t.pages[page].keys[at] = key
+    }
+    old
+}
+
+priv fn tree_put(mut t: Tree, key: i64, value: u64) -> u64 {
+    let root = t.root
+    let height = t.height
+    let old = t.put_at(root, height, key, value)
+    if old == 0 { t.size += 1 }
+    if t.pages[root].len == 64 {
+        let right = t.split(root)
+        let page = Page {}
+        page.insert(0, t.pages[root].maximum(), root)
+        page.insert(1, t.pages[right].maximum(), right)
+        t.root = t.pages.len()
+        t.height += 1
+        t.pages.push(move page)
+    }
+    old
+}
+
+priv fn Tree.merge(mut t: Tree, left: u64, right: u64) {
+    let n = t.pages[left].len
+    for i in 0..t.pages[right].len {
+        let key = t.pages[right].keys[i]
+        let slot = t.pages[right].slots[i]
+        t.pages[left].keys[n + i] = key
+        t.pages[left].slots[n + i] = slot
+    }
+    let size = n + t.pages[right].len
+    let next = t.pages[right].next
+    t.pages[left].len = size
+    t.pages[left].next = next
+    if next != 0 { t.pages[next].prev = left }
+}
+
+// After deletion, a non-root underflow is exactly 31 entries. Pick the
+// left sibling when possible and keep the left page on any merge.
+priv fn Tree.repair(mut t: Tree, parent: u64, at: u64) {
+    let i: u64 = if at > 0 { at - 1 } else { 0 }
+    let left = t.pages[parent].slots[i]
+    let right = t.pages[parent].slots[i + 1]
+    let n = t.pages[left].len
+    if n + t.pages[right].len < 64 {
+        t.merge(left, right)
+        t.pages[parent].erase(i + 1)
+    } else {
+        if at > 0 {
+            let key = t.pages[left].keys[n - 1]
+            let slot = t.pages[left].slots[n - 1]
+            t.pages[right].insert(0, key, slot)
+            t.pages[left].len -= 1
+        } else {
+            let key = t.pages[right].keys[0]
+            let slot = t.pages[right].slots[0]
+            t.pages[left].insert(n, key, slot)
+            t.pages[right].erase(0)
+        }
+        t.refresh(parent, i + 1)
+    }
+    t.refresh(parent, i)
+}
+
+priv fn Tree.remove_at(mut t: Tree, page: u64, height: u64, key: i64) -> u64 {
+    if height == 0 {
+        let at = t.pages[page].lower_bound(key)
+        if at == t.pages[page].len || t.pages[page].keys[at] != key { return 0 }
+        let old = t.pages[page].slots[at]
+        t.pages[page].erase(at)
+        return old
+    }
+    let at = t.pages[page].child(key)
+    let child = t.pages[page].slots[at]
+    let old = t.remove_at(child, height - 1, key)
+    if old != 0 {
+        if t.pages[child].len < 32 {
+            t.repair(page, at)
+        } else if key == t.pages[page].keys[at] {
+            t.refresh(page, at)
+        }
+    }
+    old
+}
+
+priv fn tree_remove(mut t: Tree, key: i64) -> u64 {
+    let root = t.root
+    let height = t.height
+    let old = t.remove_at(root, height, key)
+    if old != 0 { t.size -= 1 }
+    if height > 0 && t.pages[root].len == 1 {
+        t.root = t.pages[root].slots[0]
+        t.height -= 1
+    }
+    old
+}

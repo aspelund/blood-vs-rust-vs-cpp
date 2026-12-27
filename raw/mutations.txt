@@ -1,0 +1,12 @@
+ok: built suite.main -> bench
+ok: built suite.main -> bench
+ok: built suite.main -> bench
+blood src/matcher.blood start: i + 1 => start: i + 2 count caught False sinks caught True trace caught ('m 3 0 2', 'm 3 1 2')
+blood src/hash.blood rotate_left(26) => rotate_left(25) count caught False sinks caught True trace caught ('f 17606491139363777937', 'f 18026617606536664776')
+blood src/suite.blood tree_remove(mut tree, key) => tree_get(tree, key) count caught False sinks caught True trace caught ('r 0', 'r 9')
+rust src/dfa.rs start: end - => start: end + 1 - count caught False sinks caught True trace caught ('m 3 0 2', 'm 3 1 2')
+rust src/hashes.rs rotate_left(26) => rotate_left(25) count caught False sinks caught True trace caught ('f 17606491139363777937', 'f 18026617606536664776')
+rust src/workloads.rs tree.remove(*key) => tree.get(*key) count caught False sinks caught True trace caught ('r 0', 'r 9')
+cpp matcher.hpp id, end - => id, end + 1 - count caught False sinks caught True trace caught ('m 3 0 2', 'm 3 1 2')
+cpp hashes.hpp k, 26) => k, 25) count caught False sinks caught True trace caught ('f 17606491139363777937', 'f 18026617606536664776')
+cpp main.cpp tree.remove(key) => tree.get(key) count caught False sinks caught True trace caught ('r 0', 'r 9')

@@ -1,0 +1,23 @@
+namespace suite
+
+priv fn visit_leaf(p: Page, initial: u64, mut report: Report) -> u64 {
+    let h = initial
+    for i in 0..p.len {
+        let key = p.keys[i]
+        let value = p.slots[i]
+        h = h.wrapping_mul(31).wrapping_add(key.to_u64()).wrapping_mul(31).wrapping_add(value)
+        if report.tracing { report.events.push("w $key $value\n") }
+    }
+    h
+}
+
+priv fn walk_tree(t: Tree, mut report: Report) -> u64 {
+    let page = t.root
+    for _ in 0..t.height { page = t.pages[page].slots[0] }
+    let h: u64 = 0
+    while page != 0 {
+        h = visit_leaf(t.pages[page], h, mut report)
+        page = t.pages[page].next
+    }
+    h
+}

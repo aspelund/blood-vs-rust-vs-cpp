@@ -1,0 +1,33 @@
+   Compiling study-rust-b v0.1.0 (/workspace/blood-study/build/tmp04s72k2k)
+    Finished `release` profile [optimized] target(s) in 0.27s
+   Compiling study-rust-b v0.1.0 (/workspace/blood-study/build/tmprt7u3iyb)
+    Finished `release` profile [optimized] target(s) in 0.30s
+   Compiling study-rust-b v0.1.0 (/workspace/blood-study/build/tmpivx8m7aw)
+warning: method `remove` is never used
+  --> src/tree.rs:51:8
+   |
+15 | impl Page {
+   | --------- method in this implementation
+...
+51 |     fn remove(&mut self, pos: usize) {
+   |        ^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `remove`, `remove_at`, and `repair` are never used
+   --> src/tree.rs:155:12
+    |
+ 66 | impl Tree {
+    | --------- methods in this implementation
+...
+155 |     pub fn remove(&mut self, key: i64) -> Option<u64> {
+    |            ^^^^^^
+...
+165 |     fn remove_at(&mut self, id: usize, height: usize, key: i64) -> Option<u64> {
+    |        ^^^^^^^^^
+...
+187 |     fn repair(&mut self, parent: usize, pos: usize) {
+    |        ^^^^^^
+
+warning: `study-rust-b` (bin "study-rust-b") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.29s
