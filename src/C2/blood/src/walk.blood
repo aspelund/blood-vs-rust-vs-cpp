@@ -1,0 +1,50 @@
+namespace suite
+
+// Bias the sign bit for a signed ascending walk. Each stable byte pass
+// consumes the order of the preceding, less significant digits.
+priv fn digit(key: i64, shift: u64) -> u64 {
+    ((key.to_u64() ^ 0x8000000000000000) >> shift) & 255
+}
+
+priv fn scatter(src: Vec<Entry>, mut dst: Vec<Entry>, shift: u64) {
+    let offsets: [u64; 256] = [0; 256]
+    for pair in src { offsets[digit(pair.key, shift)] += 1 }
+    let base: u64 = 0
+    for offset in mut offsets {
+        let count = offset
+        offset = base
+        base += count
+    }
+    for pair in src {
+        let bucket = digit(pair.key, shift)
+        dst[offsets[bucket]] = pair
+        offsets[bucket] += 1
+    }
+}
+
+// Order is computed on demand, entirely under the walk clock. The table
+// remains usable for any further operations and is never rearranged.
+priv fn ordered(t: Table) -> Vec<Entry> {
+    let pairs: Vec<Entry> = Vec.with_capacity(t.size)
+    for pair in t.slots {
+        if pair.value != 0 { pairs.push(pair) }
+    }
+    if pairs.len() > 1 {
+        let scratch: Vec<Entry> = Vec.filled(t.size, Entry { key: 0, value: 0 })
+        for i in 0..4 {
+            scatter(pairs, mut scratch, i * 16)
+            scatter(scratch, mut pairs, i * 16 + 8)
+        }
+    }
+    pairs
+}
+
+priv fn walk_table(t: Table, mut report: Report) -> u64 {
+    let entries = ordered(t)
+    let h: u64 = 0
+    for pair in entries {
+        h = h.wrapping_mul(31).wrapping_add(pair.key.to_u64()).wrapping_mul(31).wrapping_add(pair.value)
+        if report.tracing { report.events.push("w ${pair.key} ${pair.value}\n") }
+    }
+    h
+}

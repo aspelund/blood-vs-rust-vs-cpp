@@ -1,0 +1,113 @@
+namespace suite
+
+test "duplicate, overlapping and proper suffix matches follow protocol order" {
+    let patterns: Vec<Vec<u8>> = [b"a", b"aa", b"a"]
+    let states = compile_patterns(patterns)
+    let hits = Matches {}
+    scan(states, patterns, b"aa", mut hits)
+    assert hits.d.len() == 5
+    assert hits.d[0] == Hit { id: 0, start: 0, end: 1 }
+    assert hits.d[1] == Hit { id: 2, start: 0, end: 1 }
+    assert hits.d[2] == Hit { id: 1, start: 0, end: 2 }
+    assert hits.d[3] == Hit { id: 0, start: 1, end: 2 }
+    assert hits.d[4] == Hit { id: 2, start: 1, end: 2 }
+}
+
+test "fold includes high half of full product" {
+    assert fold(std.u64.MAX, 2) == std.u64.MAX
+}
+
+test "signed ordering across zero with replacement and deletion" {
+    let input = Fixture {
+        patterns: [], hay: [], repeats: 1, keys: [],
+        inserts: [
+            Entry { key: 0, value: 7 }, Entry { key: std.i64.MAX, value: 3 },
+            Entry { key: std.i64.MIN, value: 4 }, Entry { key: -1, value: 1 },
+            Entry { key: -1, value: 2 }
+        ],
+        queries: [-1, 0, 1], removals: [0, 0]
+    }
+    let report = Report { tracing: true }
+    provide { std.sys.Host } { map_workload(input, mut report) }
+    assert report.events == "i 0\ni 0\ni 0\ni 0\ni 1\ng 2\ng 7\ng 0\nr 7\nr 0\nw -9223372036854775808 4\nw -1 2\nw 9223372036854775807 3\n"
+}
+
+test "full byte alphabet and inherited suffix outputs" {
+    let patterns: Vec<Vec<u8>> = []
+    for i in 0..256 { patterns.push([i.to_u8()]) }
+    patterns.push([0, 255])
+    let d = compile_patterns(patterns)
+    assert d.width == 257
+    let hits = Matches {}
+    scan(d, patterns, [0, 255], mut hits)
+    assert hits.d.len() == 3 && hits.d[1].id == 256 && hits.d[2].id == 255
+    scan(d, patterns, [], mut hits)
+    assert hits.d.is_empty()
+}
+
+test "longest pattern spans several chunk boundaries, remainder is ordered" {
+    let patterns: Vec<Vec<u8>> = [b"abc", b"abcabcabc", b"c", b"bc"]
+    let machine = compile_patterns(patterns)
+    let hits = Matches {}
+    scan(machine, patterns, b"abcabcabc", mut hits)
+    assert hits.a.is_empty()
+    assert hits.b.len() == 3 && hits.c.len() == 3 && hits.d.len() == 4
+    assert hits.b[0] == Hit { id: 0, start: 0, end: 3 }
+    assert hits.c[0] == Hit { id: 0, start: 3, end: 6 }
+    assert hits.d[0] == Hit { id: 1, start: 0, end: 9 }
+    assert hits.d[1] == Hit { id: 0, start: 6, end: 9 }
+    assert hits.d[2] == Hit { id: 3, start: 7, end: 9 }
+    assert hits.d[3] == Hit { id: 2, start: 8, end: 9 }
+}
+
+test "all four streams produce one match at every position" {
+    let patterns: Vec<Vec<u8>> = [b"x"]
+    let machine = compile_patterns(patterns)
+    let hits = Matches {}
+    scan(machine, patterns, b"xxxxxxxx", mut hits)
+    assert hits.a[1].end == 2 && hits.b[1].end == 4 && hits.c[1].end == 6 && hits.d[1].end == 8
+}
+
+test "deletion repairs a collision chain across the end of the array" {
+    let t = table_with_capacity(0)
+    let keys: Vec<i64> = []
+    for i in 0..256 {
+        let key = i.to_i64()
+        if home(key, 7) == 7 && keys.len() < 4 { keys.push(key) }
+    }
+    assert keys.len() == 4
+    for k in keys { assert put(mut t, Entry { key: k, value: k.to_u64() + 1 }) == 0 }
+    assert remove(mut t, keys[1]) == keys[1].to_u64() + 1
+    assert remove(mut t, keys[0]) == keys[0].to_u64() + 1
+    assert lookup(t, keys[3]) == keys[3].to_u64() + 1
+    assert lookup(t, keys[2]) == keys[2].to_u64() + 1
+    assert lookup(t, keys[1]) == 0
+}
+
+test "grow, walk, replace, delete and insert again" {
+    let t = table_with_capacity(1)
+    for i in 0..256 {
+        assert put(mut t, Entry { key: 128 - i.to_i64(), value: i + 1 }) == 0
+    }
+    let before = ordered(t)
+    for i in 0..256 { assert before[i].key == i.to_i64() - 127 }
+    assert put(mut t, Entry { key: -7, value: 1000 }) == 136
+    assert remove(mut t, -7) == 1000 && remove(mut t, -7) == 0
+    assert put(mut t, Entry { key: std.i64.MIN, value: 99 }) == 0
+    let after = ordered(t)
+    assert after.len() == 256 && after[0].key == std.i64.MIN && after[0].value == 99
+}
+
+test "full and partial mask blocks preserve all matches" {
+    let patterns: Vec<Vec<u8>> = [b"x"]
+    let machine = compile_patterns(patterns)
+    let hits = Matches {}
+    let hay: [u8; 263] = ['x'; 263]
+    scan(machine, patterns, hay, mut hits)
+    assert hits.a.len() == 65 && hits.b.len() == 65 && hits.c.len() == 65 && hits.d.len() == 68
+    for i in 0..65 {
+        assert hits.a[i].start == i && hits.b[i].start == 65 + i
+        assert hits.c[i].start == 130 + i && hits.d[i].start == 195 + i
+    }
+    assert hits.d[67].end == 263
+}

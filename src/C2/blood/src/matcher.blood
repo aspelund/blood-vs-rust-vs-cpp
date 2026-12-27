@@ -1,0 +1,186 @@
+namespace suite
+
+priv struct Dfa {
+    classes: [u32; 256] = [0; 256]
+    width: u64 = 1
+    longest: u64 = 0
+    edges: Vec<u32> = []
+    outputs: Vec<Vec<u32>> = []
+}
+
+@derive(Copy, Eq)
+priv struct Hit {
+    id: u64
+    start: u64
+    end: u64
+}
+
+priv fn Dfa.add_state(mut d: Dfa) -> u32 {
+    let index = d.outputs.len()
+    assert index <= std.u32.MAX
+    d.outputs.push([])
+    for _ in 0..d.width { d.edges.push(0) }
+    index.to_u32()
+}
+
+priv fn compile_patterns(patterns: Vec<Vec<u8>>) -> Dfa {
+    let d = Dfa {}
+    // Bytes absent from every pattern share class zero.
+    for pattern in patterns {
+        if pattern.len() > d.longest { d.longest = pattern.len() }
+        for byte in pattern {
+            let b = byte.to_u64()
+            if d.classes[b] == 0 {
+                d.classes[b] = d.width.to_u32()
+                d.width += 1
+            }
+        }
+    }
+
+    let root = d.add_state()
+    for id in 0..patterns.len() {
+        let state = root
+        for byte in patterns[id] {
+            let symbol = d.classes[byte.to_u64()]
+            let at = state.to_u64() * d.width + symbol.to_u64()
+            if d.edges[at] == 0 {
+                let child = d.add_state()
+                d.edges[at] = child
+            }
+            state = d.edges[at]
+        }
+        d.outputs[state.to_u64()].push(id.to_u32())
+    }
+
+    // BFS makes the failure row and all inherited outputs available
+    // before each state is processed. Direct IDs precede shorter suffixes.
+    let failure: Vec<u32> = Vec.with_capacity(d.outputs.len())
+    for _ in 0..d.outputs.len() { failure.push(0) }
+    let queue: Vec<u32> = [root]
+    let head: u64 = 0
+    while head < queue.len() {
+        let parent = queue[head].to_u64()
+        head += 1
+        let fallback = failure[parent].to_u64()
+        for symbol in 0..d.width {
+            let at = parent * d.width + symbol
+            let child = d.edges[at]
+            let target: u32 = if parent == 0 { 0 } else { d.edges[fallback * d.width + symbol] }
+            if child == 0 {
+                d.edges[at] = target
+            } else {
+                failure[child.to_u64()] = target
+                for i in 0..d.outputs[target.to_u64()].len() {
+                    let id = d.outputs[target.to_u64()][i]
+                    d.outputs[child.to_u64()].push(id)
+                }
+                queue.push(child)
+            }
+        }
+    }
+    // Store row offsets directly to remove a multiplication from the
+    // per-byte transition chain. Reserve bit 31 for accepting states.
+    assert d.edges.len() <= 0x80000000
+    for edge in mut d.edges {
+        let id = edge.to_u64()
+        let offset = (id * d.width).to_u32()
+        edge = if d.outputs[id].is_empty() { offset } else { offset | 0x80000000 }
+    }
+    d
+}
+
+priv struct Matches {
+    a: Vec<Hit> = []
+    b: Vec<Hit> = []
+    c: Vec<Hit> = []
+    d: Vec<Hit> = []
+}
+
+@inline
+priv fn step(d: Dfa, state: u32, byte: u8) -> u32 {
+    let base = (state & 0x7fffffff).to_u64()
+    d.edges[base + d.classes[byte.to_u64()].to_u64()]
+}
+
+priv fn emit(d: Dfa, patterns: Vec<Vec<u8>>, state: u32, end: u64, mut hits: Vec<Hit>) {
+    let row = (state & 0x7fffffff).to_u64() / d.width
+    for raw in d.outputs[row] {
+        let id = raw.to_u64()
+        hits.push(Hit { id, start: end - patterns[id].len(), end })
+    }
+}
+
+// A match ending in this chunk can start at most longest - 1 bytes
+// before its boundary. Replay that prefix without emitting any hits.
+priv fn prefix(d: Dfa, hay: [u8], boundary: u64) -> u32 {
+    let overlap = if d.longest == 0 { 0 } else { d.longest - 1 }
+    let start: u64 = if boundary > overlap { boundary - overlap } else { 0 }
+    let state: u32 = 0
+    for i in start..boundary { state = step(d, state, hay[i]) }
+    state
+}
+
+// Save accepting positions in a bit mask, highest bit first. Extract and
+// materialize them only after the independent transition chains pause.
+priv fn emit_block(d: Dfa, patterns: Vec<Vec<u8>>, states: [u32; 32], mask: u32,
+                   start: u64, mut hits: Vec<Hit>) {
+    let pending = mask
+    while pending != 0 {
+        let index = pending.leading_zeros()
+        emit(d, patterns, states[index.to_u64()], start + index.to_u64() + 1, mut hits)
+        pending ^= 0x80000000 >> index
+    }
+}
+
+// Interleave independent state chains on one thread. Keep each stream's
+// triples in end order, with the final stream owning the remainder.
+priv fn scan(d: Dfa, patterns: Vec<Vec<u8>>, hay: [u8], mut hits: Matches) {
+    hits.a.clear()
+    hits.b.clear()
+    hits.c.clear()
+    hits.d.clear()
+    let width = hay.len() / 4
+    let second = width
+    let third = width * 2
+    let fourth = width * 3
+    let a: u32 = 0
+    let b = prefix(d, hay, second)
+    let c = prefix(d, hay, third)
+    let e = prefix(d, hay, fourth)
+    let rows_a: [u32; 32] = [0; 32]
+    let rows_b: [u32; 32] = [0; 32]
+    let rows_c: [u32; 32] = [0; 32]
+    let rows_d: [u32; 32] = [0; 32]
+    let start: u64 = 0
+    while start < width {
+        let count = std.num.min(32, width - start)
+        let ma: u32 = 0
+        let mb: u32 = 0
+        let mc: u32 = 0
+        let md: u32 = 0
+        for j in 0..count {
+            let i = start + j
+            a = step(d, a, hay[i])
+            b = step(d, b, hay[second + i])
+            c = step(d, c, hay[third + i])
+            e = step(d, e, hay[fourth + i])
+            rows_a[j] = a
+            rows_b[j] = b
+            rows_c[j] = c
+            rows_d[j] = e
+            ma |= (a & 0x80000000) >> j.to_u32()
+            mb |= (b & 0x80000000) >> j.to_u32()
+            mc |= (c & 0x80000000) >> j.to_u32()
+            md |= (e & 0x80000000) >> j.to_u32()
+        }
+        if ma != 0 { emit_block(d, patterns, rows_a, ma, start, mut hits.a) }
+        if mb != 0 { emit_block(d, patterns, rows_b, mb, second + start, mut hits.b) }
+        if mc != 0 { emit_block(d, patterns, rows_c, mc, third + start, mut hits.c) }
+        if md != 0 { emit_block(d, patterns, rows_d, md, fourth + start, mut hits.d) }
+        start += count
+    }
+    for i in fourth + width..hay.len() {
+        e = step(d, e, hay[i])
+        if e >= 0x80000000 { emit(d, patterns, e, i + 1, mut hits.d) }
+    }
+}

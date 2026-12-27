@@ -1,0 +1,18 @@
+https://api.github.com/users/AlexMikhalev/repos?per_page=100&page=1 100
+https://github.com/AlexMikhalev/aho-corasick-node-rs Aho–Corasick algorithm written in Rust for Node.js
+https://github.com/AlexMikhalev/bplustree An on-disk B+tree for Python 3
+https://api.github.com/users/AlexMikhalev/repos?per_page=100&page=2 100
+https://github.com/AlexMikhalev/criterion.rs Statistics-driven benchmarking library for Rust
+https://github.com/AlexMikhalev/g3 experiments in goose
+https://github.com/AlexMikhalev/iai Experimental one-shot benchmarking/profiling harness for Rust
+https://api.github.com/users/AlexMikhalev/repos?per_page=100&page=3 100
+https://github.com/AlexMikhalev/llm-as-a-verifier LLM-as-a-Verifier is a general-purpose framework that provides fine-grained feedback for any agent without requiring additional training. It achieves 
+https://github.com/AlexMikhalev/mempalace The highest-scoring AI memory system ever benchmarked. And it's free.
+https://api.github.com/users/AlexMikhalev/repos?per_page=100&page=4 100
+https://github.com/AlexMikhalev/shannon Fully autonomous AI hacker to find actual exploits in your web apps. Shannon has achieved a 96.15% success rate on the hint-free, source-aware XBOW Be
+https://github.com/AlexMikhalev/socraticode Enterprise-grade (40m+ lines) codebase intelligence in a zero-setup, private and local Claude Plugin or MCP: managed indexing, hybrid semantic search,
+https://github.com/AlexMikhalev/substrate An Open-source Framework for Human Understanding, Meaning, and Progress.
+https://api.github.com/users/AlexMikhalev/repos?per_page=100&page=5 62
+https://api.github.com/users/applied-knowledge-systems/repos?per_page=100&page=1 28
+https://api.github.com/users/terraphim/repos?per_page=100&page=1 69
+https://github.com/terraphim/terraphim-automata-napi-rs Rust crate [Aho-Corasick](https://github.com/BurntSushi/aho-corasick) This project uses [NAPI-RS](https://napi.rs/)](https://napi.rs/) and build for [

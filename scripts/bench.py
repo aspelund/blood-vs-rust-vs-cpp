@@ -9,7 +9,7 @@ def run(session,sets,lanes):
     f=open(f'raw/{session}.jsonl','x')
     for item in sets.split(','):
         name,num=item.split('=')
-        ref=None
+        ref=None;range_ref=None
         values={l:[] for l in lanes}
         for block in range(int(num)):
             order=lanes.copy();rng.shuffle(order)
@@ -22,7 +22,8 @@ def run(session,sets,lanes):
                 now=datetime.datetime.now(datetime.timezone.utc).isoformat()
                 load=os.getloadavg()
                 t=time.perf_counter_ns()
-                res=subprocess.run(['/usr/bin/time','-l',path,'build/'+name],env=env,capture_output=True,text=True)
+                args=['range',str(-(1<<61)),str(1<<61)] if session=='range' else []
+                res=subprocess.run(['/usr/bin/time','-l',path,'build/'+name]+args,env=env,capture_output=True,text=True)
                 wall=time.perf_counter_ns()-t
                 if res.returncode:raise RuntimeError((l,res.stdout,res.stderr))
                 ns,out,_=parse(res.stdout)
@@ -30,6 +31,11 @@ def run(session,sets,lanes):
                 rss=int(re.search(r'(\d+)\s+maximum resident set size',res.stderr)[1])
                 row=dict(session=session,name=name,block=block,lane=l,utc=now,ns=ns,out=out,wall=wall,
                     rss=rss,size=os.stat(path).st_size,load=load,thermal=state,time_log=res.stderr)
+                if args:
+                    [line]=[x for x in res.stdout.splitlines() if x.startswith('range ')]
+                    row['range']=list(map(int,line.split()[1:]))
+                    if range_ref is None:range_ref=row['range'][:2]
+                    assert row['range'][:2]==range_ref
                 print(json.dumps(row),file=f,flush=True)
                 assert out==ref,(name,l,ref,out)
                 values[l].append(ns)

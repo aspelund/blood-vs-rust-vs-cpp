@@ -1,0 +1,89 @@
+namespace suite
+
+@derive(Copy)
+priv struct Entry {
+    key: i64
+    value: u64
+}
+
+// Keep each protocol key and its original length in a fixed 32-byte
+// record. Padding may be read in discarded computations only.
+@derive(Copy)
+priv struct Key {
+    bytes: [u8; 31] = [0; 31]
+    len: u8
+}
+
+priv struct Fixture {
+    patterns: Vec<Vec<u8>>
+    hay: Vec<u8>
+    repeats: u64
+    keys: Vec<Key>
+    inserts: Vec<Entry>
+    queries: Vec<i64>
+    removals: Vec<i64>
+}
+
+// The runner supplies a trusted, complete little-endian fixture. Indexing
+// retains bounds checks. No validation of the declared sizes is intended.
+priv fn count(data: [u8], mut at: u64) -> u64 {
+    let n = data.load_u32_le(at)
+    at += 4
+    n.to_u64()
+}
+
+priv fn strings(data: [u8], mut at: u64) -> Vec<Vec<u8>> {
+    let n = count(data, mut at)
+    let words: Vec<Vec<u8>> = Vec.with_capacity(n)
+    for _ in 0..n {
+        let size = data[at].to_u64()
+        at += 1
+        words.push(data[at..at + size].to_vec())
+        at += size
+    }
+    words
+}
+
+priv fn integers(data: [u8], mut at: u64) -> Vec<i64> {
+    let n = count(data, mut at)
+    let keys: Vec<i64> = Vec.with_capacity(n)
+    for _ in 0..n {
+        keys.push(data.load_i64_le(at))
+        at += 8
+    }
+    keys
+}
+
+priv fn read_keys(data: [u8], mut at: u64) -> Vec<Key> {
+    let n = count(data, mut at)
+    let keys: Vec<Key> = Vec.with_capacity(n)
+    for _ in 0..n {
+        let key = Key { len: data[at] }
+        let size = key.len.to_u64()
+        at += 1
+        let copied = std.slice.copy_from(mut key.bytes, data[at..at + size])
+        assert copied == size
+        keys.push(key)
+        at += size
+    }
+    keys
+}
+
+priv fn parse(data: [u8]) -> Fixture {
+    let at: u64 = 0
+    let patterns = strings(data, mut at)
+    let size = count(data, mut at)
+    let hay = data[at..at + size].to_vec()
+    at += size
+    let repeats = count(data, mut at)
+    let keys = read_keys(data, mut at)
+    let n = count(data, mut at)
+    let inserts: Vec<Entry> = Vec.with_capacity(n)
+    for _ in 0..n {
+        inserts.push(Entry { key: data.load_i64_le(at), value: data.load_u64_le(at + 8) })
+        at += 16
+    }
+    let queries = integers(data, mut at)
+    let removals = integers(data, mut at)
+    Fixture { patterns, hay, repeats, keys, inserts, queries, removals }
+}

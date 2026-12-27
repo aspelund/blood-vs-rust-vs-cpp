@@ -1,0 +1,81 @@
+namespace suite
+
+// Every signed key is valid. Only values use the fixture's reserved zero.
+// Occupancy stays at or below 1/2, so every probe reaches an empty slot.
+priv struct Table {
+    slots: Vec<Entry>
+    size: u64 = 0
+}
+
+priv fn table_with_capacity(expected: u64) -> Table {
+    let n: u64 = 8
+    while n / 2 < expected { n *= 2 }
+    Table { slots: Vec.filled(n, Entry { key: 0, value: 0 }) }
+}
+
+priv fn home(key: i64, mask: u64) -> u64 {
+    // Fold high bits into the low end before masking for signed and
+    // strided keys. The constants are independent of fixture contents.
+    let x = key.to_u64().wrapping_mul(0x9e3779b97f4a7c15)
+    (x ^ (x >> 32)) & mask
+}
+
+priv fn Table.probe(t: Table, key: i64) -> u64 {
+    let mask = t.slots.len() - 1
+    let at = home(key, mask)
+    while t.slots[at].value != 0 && t.slots[at].key != key {
+        at = (at + 1) & mask
+    }
+    at
+}
+
+priv fn Table.grow(mut t: Table) {
+    let larger = table_with_capacity(t.slots.len())
+    for pair in t.slots {
+        if pair.value != 0 {
+            let at = larger.probe(pair.key)
+            larger.slots[at] = pair
+        }
+    }
+    t.slots = move larger.slots
+}
+
+priv fn put(mut t: Table, pair: Entry) -> u64 {
+    let at = t.probe(pair.key)
+    let old = t.slots[at].value
+    if old == 0 {
+        if t.size == t.slots.len() / 2 {
+            t.grow()
+            at = t.probe(pair.key)
+        }
+        t.size += 1
+    }
+    t.slots[at] = pair
+    old
+}
+
+priv fn lookup(t: Table, key: i64) -> u64 {
+    t.slots[t.probe(key)].value
+}
+
+priv fn remove(mut t: Table, key: i64) -> u64 {
+    let hole = t.probe(key)
+    let old = t.slots[hole].value
+    if old == 0 { return 0 }
+    t.size -= 1
+    // Close the hole in the circular probe chain. Move a key only when
+    // its original search path crossed this hole, including across zero.
+    let mask = t.slots.len() - 1
+    let at = (hole + 1) & mask
+    while t.slots[at].value != 0 {
+        let start = home(t.slots[at].key, mask)
+        if (hole.wrapping_sub(start) & mask) < (at.wrapping_sub(start) & mask) {
+            let pair = t.slots[at]
+            t.slots[hole] = pair
+            hole = at
+        }
+        at = (at + 1) & mask
+    }
+    t.slots[hole].value = 0
+    old
+}
