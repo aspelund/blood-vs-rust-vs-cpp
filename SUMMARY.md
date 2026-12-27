@@ -17,4 +17,4 @@ Blood led on the optimized primary mix in both sessions. It also led on the four
 
 **AI evidence is modest.** Rust reached the first smoke test fastest and had the shortest release edit-to-test median. C++ finished a range feature first twice. All three initial releases compiled first try. No comparable token data, training exposure or production-readiness time was available. These are small, concurrent agent observations on a busy laptop. Recheck the recommended strategy against production traces.
 
-[Interactive explorer](index.html) · [Technical report](REPORT.md) · [Review](docs/REVIEW.md) · [Replay](README.md)
+[Research prompt (public edition)](RESEARCH_PROMPT.md) · [Offline explorer](README.md) · [Technical report](REPORT.md) · [Review](docs/REVIEW.md) · [Replay](README.md)

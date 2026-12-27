@@ -1,8 +1,21 @@
-# Where the time went
+# Blood vs Rust vs C++ in AI-assisted software engineering
 
-[Executive summary](SUMMARY.md) · [Offline interactive report](index.html) · [Technical report](REPORT.md) · [Independent review](docs/REVIEW.md)
+[Research prompt (public edition)](RESEARCH_PROMPT.md) · [Executive summary](SUMMARY.md) · [Technical report](REPORT.md) · [Independent review](docs/REVIEW.md)
 
-This directory is a local research record from 27 December 2026. Open index.html directly. The charts, tables, article and necessary JavaScript are embedded. The relative links to sources and evidence work when the directory stays together. The original article was reconstructed. The older local native benchmarks were replayed from source.
+Which language wins when AI agents implement the same eight workloads, match algorithms, then optimize independently? We measured Aho–Corasick construction and scanning, aHash, FxHash and four ordered map operations on one Apple M5.
+
+**The winner changed with the implementation and the input.** Rust led on the initial suite. Blood led when the implementations shared a B+ tree, scanner and hash design, and again after two optimization rounds. Rust led on the large sparse input. C++ had the lowest optimized peak resident memory.
+
+| Median sum of timed stages | Blood | Rust | C++ |
+|---|---:|---:|---:|
+| Initial, article-shaped | 80.51 ms | **73.17 ms** | 124.11 ms |
+| Matched B+ tree, scanner and hashes | **82.33 ms** | 92.68 ms | 103.87 ms |
+| After two optimization revisions | **23.33 ms** | 25.99 ms | 26.78 ms |
+| Optimized, large sparse input | 53.83 ms | **43.60 ms** | 51.19 ms |
+
+The [published comparison](https://metacortex.engineer/post/blood-vs-goose-rattle/) reported seven Blood wins against Rust. We saw three in our reconstruction. We could not locate the original port or input generator, so this run cannot establish what happened on the original Linux system. The Lean proofs apply to the models. The native programs were tested against executable specifications.
+
+**Explore the data** · [Download the public study](https://github.com/aspelund/blood-vs-rust-vs-cpp/archive/refs/heads/main.zip), extract it and open `index.html` in a browser. The interactive charts work offline. Keep the directory together to follow links to source files and evidence.
 
 ## Reproduce
 
@@ -26,6 +39,8 @@ bash scripts/replay.sh full
 Each command creates a new build-replay directory and prints its path. Run either command independently. Check builds all workload versions, regenerates Lean traces and tests traces, ranges and outlining. Full additionally runs all serial benchmark sessions, sanitizer, mutation, allocation and sensitivity probes and writes new CSVs in that directory. The locked run's HTML and narrative remain a dated report and are not retargeted to a new run. Replaying full does not recreate agent conversations, previous publications, ambient load, the one-off Instruments failure or manual source searches. Supplemental agent experiments are described in their logs. Use the replay driver for the independent common gates. Avoid launching a second benchmark concurrently. Raw timing files are exclusive-create to protect existing measurements. An optional UI test in tests/report.py needs Python Playwright, Firefox and a local build directory for its preview.
 
 ## How to read the archive
+
+The public edition covers the eight comparison workloads. Two separate project studies and the related passages in the prompt, plan, journal and review have been omitted. The public Git history reconstructs the milestones from 27 December 2026 with updated commit references and normalized checkout paths in logs. The eight workloads, their implementation sources and measurements are unchanged.
 
 - [PLAN.md](PLAN.md) is the public edition of the preregistration at 0e605a8. [JOURNAL.md](JOURNAL.md) records changes. [PROTOCOL.md](PROTOCOL.md), [MATCHED.md](MATCHED.md), [C.md](C.md) and [MAINTAIN.md](MAINTAIN.md) specify the roles. [References](refs/README.md) include source lookup results. Default seeds, distribution and byte encoding live in scripts/data.py and scripts/extra.py.
 - src/A holds frozen first programs, src/B the matched versions, src/control the Rust crate controls, src/C1 and src/C2 both optimization steps. src/M and src/M2 are independent range extensions of A. Each contains build scripts and logs. Look for maintenance.md inside the M copies. Earlier copied notes describe A.
