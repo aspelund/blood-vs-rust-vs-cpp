@@ -1,0 +1,17 @@
+query-v2 test scope=workspace
+suite.borrow from left and replace promoted maximum (depth 0, Direct) unprepared
+suite.borrow from right then merge into root leaf (depth 0, Direct) unprepared
+suite.signed ordering across zero with replacement and deletion (depth 0, Direct) unprepared
+refused suite.borrow from left and replace promoted maximum: [check] rejected trait_impl: no trait impl providing `new` for `suite.Tree` (suite.borrow from left and replace promoted maximum) at src/suite_tests.blood:60:13 (expr 1)
+  --> src/suite_tests.blood:60:13
+   |
+60 |     let t = Tree.new()
+refused suite.borrow from right then merge into root leaf: [check] rejected trait_impl: no trait impl providing `new` for `suite.Tree` (suite.borrow from right then merge into root leaf) at src/suite_tests.blood:49:13 (expr 1)
+  --> src/suite_tests.blood:49:13
+   |
+49 |     let t = Tree.new()
+refused suite.signed ordering across zero with replacement and deletion: [check] rejected trait_impl: no trait impl providing `new` for `suite.Tree` (suite.map_workload) at src/suite.blood:66:16 (expr 1)
+  --> src/suite.blood:66:16
+   |
+66 |     let tree = Tree.new()
+listed=0 picked=6 executed=3 passed=3 failed=0 skipped=0 refused=3

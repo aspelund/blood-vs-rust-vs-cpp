@@ -1,0 +1,148 @@
+namespace suite
+
+priv struct Report {
+    tracing: bool
+    events: str = ""
+    times: str = "ns"
+    results: str = "out"
+}
+
+priv fn Report.record(mut report: Report, elapsed: u64, total: u64) {
+    report.times.push(" $elapsed")
+    report.results.push(" $total")
+}
+
+priv fn match_workload(input: Fixture, fresh: bool, mut report: Report) needs { std.sys.Clock } {
+    let start = std.sys.Clock.now()
+    let states = compile_patterns(input.patterns)
+    let built = std.sys.Clock.now() - start
+    let matches: u64 = 0
+    let total: u64 = 0
+    let hits: Vec<Hit> = []
+    let begin = std.sys.Clock.now()
+    for iteration in 0..input.repeats {
+        scan(states, input.patterns, input.hay, mut hits)
+        matches += hits.len()
+        let sum: u64 = 0
+        for hit in hits {
+            sum = sum.wrapping_add(hit.id + 257 * hit.start + 65537 * hit.end)
+            if report.tracing && iteration == 0 {
+                report.events.push("m ${hit.id} ${hit.start} ${hit.end}\n")
+            }
+        }
+        total = total.wrapping_add(sum)
+        if fresh { hits = [] }
+    }
+    let elapsed = std.sys.Clock.now() - begin
+    report.record(built, matches)
+    report.record(elapsed, total)
+}
+
+@inline
+priv fn hash_flat(keys: Keys, mut report: Report, tag: str, hash: [u8] -> u64) needs { std.sys.Clock } {
+    let total: u64 = 0
+    let begin = std.sys.Clock.now()
+    let at: u64 = 0
+    for size in keys.lengths {
+        let end = at + size.to_u64()
+        let value = hash(keys.bytes[at..end])
+        total = total.wrapping_add(value)
+        if report.tracing { report.events.push("$tag $value\n") }
+        at = end
+    }
+    let elapsed = std.sys.Clock.now() - begin
+    report.record(elapsed, total)
+}
+
+@inline
+priv fn hash_boxed(keys: Keys, mut report: Report, tag: str, hash: [u8] -> u64) needs { std.sys.Clock } {
+    let total: u64 = 0
+    let begin = std.sys.Clock.now()
+    for key in keys.boxed {
+        let value = hash(key)
+        total = total.wrapping_add(value)
+        if report.tracing { report.events.push("$tag $value\n") }
+    }
+    let elapsed = std.sys.Clock.now() - begin
+    report.record(elapsed, total)
+}
+
+priv fn map_workload(input: Fixture, descend: bool, mut report: Report) needs { std.sys.Clock } {
+    let tree = new_tree()
+    let inserts: u64 = 0
+    let start = std.sys.Clock.now()
+    for pair in input.inserts {
+        let old = tree_put(mut tree, pair.key, pair.value)
+        inserts = inserts.wrapping_add(old)
+        if report.tracing { report.events.push("i $old\n") }
+    }
+    let inserted = std.sys.Clock.now() - start
+
+    let gets: u64 = 0
+    start = std.sys.Clock.now()
+    for key in input.queries {
+        let value = tree_get(tree, key)
+        gets = gets.wrapping_add(value)
+        if report.tracing { report.events.push("g $value\n") }
+    }
+    let queried = std.sys.Clock.now() - start
+
+    let removes: u64 = 0
+    start = std.sys.Clock.now()
+    for key in input.removals {
+        let old = tree_remove(mut tree, key)
+        removes = removes.wrapping_add(old)
+        if report.tracing { report.events.push("r $old\n") }
+    }
+    let removed = std.sys.Clock.now() - start
+
+    start = std.sys.Clock.now()
+    let walk = walk_tree(tree, descend, mut report)
+    let walked = std.sys.Clock.now() - start
+
+    report.record(inserted, inserts)
+    report.record(queried, gets)
+    report.record(removed, removes)
+    report.record(walked, walk)
+    report.results.push(" ${tree.size}")
+}
+
+priv fn enabled(name: str) -> bool needs { std.sys.Env } {
+    (std.sys.Env.var(name) ?? "") == "1"
+}
+
+priv fn run() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError } {
+    let args = std.os.args()
+    if args.is_empty() || args.len() > 2 || (args.len() == 2 && args[1] != "trace") {
+        std.sys.Stdio.eprintln("usage: bench FILE [trace]")
+        return 2
+    }
+    let fresh = enabled("FRESH")
+    let boxed = enabled("BOXED")
+    let descend = enabled("DESCEND")
+    let input = parse(std.sys.Fs.read(args[0])?, boxed)
+    let report = Report { tracing: args.len() == 2 }
+    match_workload(input, fresh, mut report)
+    if boxed {
+        hash_boxed(input.keys, mut report, "a") { key => ahash(key) }
+        hash_boxed(input.keys, mut report, "f") { key => fxhash(key) }
+    } else {
+        hash_flat(input.keys, mut report, "a") { key => ahash(key) }
+        hash_flat(input.keys, mut report, "f") { key => fxhash(key) }
+    }
+    map_workload(input, descend, mut report)
+    std.sys.Stdio.write_out(report.events)?
+    std.sys.Stdio.write_out("${report.times}\n${report.results}\n")?
+    0
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run() catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("fixture or output I/O failed")
+                1
+            }
+        }
+    }
+}

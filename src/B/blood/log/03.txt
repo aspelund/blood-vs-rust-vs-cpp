@@ -1,0 +1,5 @@
+[contract] rejected block_expand: remove @inline to pass a multi-site stack closure, or factor the call into one place (hash_workload) at src/suite.blood:49:25 (expr 21)
+  --> src/suite.blood:49:25
+   |
+49 |             let value = hash(keys.bytes[at..end])
+error: 1 definition(s) refused

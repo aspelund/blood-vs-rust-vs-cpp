@@ -1,0 +1,2 @@
+ok: built suite.main -> ../B20
+ok: built suite.main -> ../B25
