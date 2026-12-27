@@ -15,7 +15,7 @@ Which language wins when AI agents implement the same eight workloads, match alg
 
 The [published comparison](https://metacortex.engineer/post/blood-vs-goose-rattle/) reported seven Blood wins against Rust. We saw three in our reconstruction. We could not locate the original port or input generator, so this run cannot establish what happened on the original Linux system. The Lean proofs apply to the models. The native programs were tested against executable specifications.
 
-**Explore the data** · [Download the public study](https://github.com/aspelund/blood-vs-rust-vs-cpp/archive/refs/heads/main.zip), extract it and open `index.html` in a browser. The interactive charts work offline. Keep the directory together to follow links to source files and evidence.
+**Explore the data** · [Download the public study](https://codeload.github.com/aspelund/blood-vs-rust-vs-cpp/zip/refs/heads/main), extract it and open `index.html` in a browser. The interactive charts work offline. Keep the directory together to follow links to source files and evidence.
 
 ## Reproduce
 
