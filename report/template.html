@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the time went · Blood, Rust and C++</title>
+<style>/*STYLE*/</style></head>
+<body><a class="skip" href="#compare">Skip to the comparison</a>
+<header><div class="wrap"><div class="mast">FIELD NOTES &nbsp; / &nbsp; 27 DEC 2026 <span>APPLE M5 &nbsp; · &nbsp; ARM64</span></div>
+<h1>Where the time went</h1>
+<p class="intro">Blood, Rust and C++ under the same tests. Change the data, the implementation or the boundary and the winner changes.</p>
+<nav aria-label="Contents"><a href="#compare">Explore timings</a><a href="#mechanism">One small edit</a><a href="#engineering">AI &amp; maintenance</a><a href="#technical">Technical report</a></nav></div></header>
+<main class="wrap">
+<section class="lead">
+<div><strong>3 of 8</strong>Blood wins by median in our reconstruction. The original reported seven. Original code and inputs were unavailable.</div>
+<div><strong>23.33 ms</strong>Blood’s optimized stages on the primary input. Rust took 25.99 ms and C++ took 26.78 ms.</div>
+<div><strong>43.60 ms</strong>Rust’s optimized stages on the large sparse input. C++ took 51.19 ms and Blood took 53.83 ms.</div>
+</section>
+<section id="compare"><div class="kicker">01 &nbsp; / &nbsp; The data</div><h2>Which implementation wins?</h2>
+<p>Select a workload and input. Each bar starts at zero. Whiskers show a 95% block bootstrap interval. Lower elapsed times are better. Compare stage totals with process time to see the cost of setup and teardown.</p>
+<noscript>The explorer requires JavaScript. All main measurements are in the technical report below.</noscript>
+<div class="chooser">
+<label>Input<select id="dataset"><option value="paper">Article-shaped</option><option value="held">Path-like holdout</option><option value="dna">Four-letter holdout</option><option value="small">Small sparse</option><option value="large">Large sparse</option></select></label>
+<label>Measure<select id="metric"></select></label>
+<label>Implementation<select id="phase"><option value="*">All four</option><option value="A">A · Idiomatic</option><option value="B">B · Matched</option><option value="C1">C1 · First revision</option><option value="C2">C2 · Final revision</option></select></label>
+<label>Scale<select id="scale"><option value="time">Absolute median</option><option value="ratio">Paired vs Rust</option></select></label>
+</div>
+<p class="note" id="status" role="status"></p>
+<div id="bars" aria-hidden="true"></div>
+<p class="note">A uses standard maps. B uses equivalent B+ trees. C1 interleaves four scans on a single thread. C2 moves ordering to the walk. Compare “All map” when the cost of keeping order matters.</p>
+<details open><summary>Exact values and uncertainty</summary><div class="scroll" tabindex="0" role="region" aria-label="Comparison results"><table id="readout"></table></div></details>
+</section>
+<section id="mechanism"><div class="kicker">02 &nbsp; / &nbsp; Machine code</div><h2>The cost of a stack spill</h2>
+<p>In two matched scanners the compiler saved and reloaded the current state via the stack. Moving match emission into a separate helper removed those spills in the inspected loops. Both kept the same DFA, buffers and output. This change explains much of the observed gap, with other code-generation effects still possible.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Match emission experiment"><table><caption>Ten scans of 1 MiB, median milliseconds over 11 blocks</caption><thead><tr><th>Language</th><th>Matched</th><th>Helper</th><th>Paired ratio [95% interval]</th></tr></thead><tbody>
+<tr><th>Blood</th><td>37.15</td><td>37.19</td><td>1.00 [0.98, 1.02]</td></tr>
+<tr><th>Rust</th><td>56.26</td><td>35.73</td><td>0.63 [0.62, 0.64]</td></tr>
+<tr><th>C++</th><td>57.87</td><td>37.81</td><td>0.65 [0.64, 0.67]</td></tr>
+</tbody></table></div></section>
+<section id="engineering"><div class="kicker">03 &nbsp; / &nbsp; Engineering</div><h2>Fast edits, different answers</h2>
+<p>All three first executables compiled immediately. The fastest first smoke test was Rust. Fresh C++ agents completed the same range feature fastest twice. Two trials per language cannot rank general AI maintainability.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Engineering costs"><table><caption>Agent elapsed seconds and release build medians</caption><thead><tr><th>Language</th><th>First smoke</th><th>Range passes</th><th>Clean</th><th>Edit to tested</th></tr></thead><tbody>
+<tr><th>Blood</th><td>136 s</td><td>50 / 44 s</td><td>393 ms</td><td>495 ms</td></tr>
+<tr><th>Rust</th><td>90 s</td><td>36 / 50 s</td><td>2,380 ms</td><td>356 ms</td></tr>
+<tr><th>C++</th><td>105 s</td><td>25 / 25 s</td><td>727 ms</td><td>696 ms</td></tr>
+</tbody></table></div>
+<p><b>Production choice</b> &nbsp; Start with safe Rust and executable Lean models. Retain C++ for established native integrations. Treat Blood as a measured research option while compiler and ownership limitations remain.</p></section>
+<article id="technical"><div class="kicker">04 &nbsp; / &nbsp; Research record</div><!--REPORT--></article>
+</main><footer class="wrap"><a href="#compare">Back to the comparison ↑</a> &nbsp; · &nbsp; <a href="results/measurements.csv">Download measurements</a> &nbsp; · &nbsp; <a href="results/contrasts.csv">Paired estimates</a></footer>
+<script>const study=/*DATA*/;
+/*SCRIPT*/</script></body></html>

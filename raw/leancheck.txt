@@ -1,0 +1,1 @@
+117 Lean fixtures 14978 records incl ranges, 18 implementations checked, 6 in range mode

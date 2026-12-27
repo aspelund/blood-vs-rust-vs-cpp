@@ -1,0 +1,9 @@
+startup empty A/rust 0.0171 0.002 0.0 0.0 0.0 0.0 0.0 0.0
+startup empty A/blood 0.0013 0.0004 0.0 0.0 0.0 0.0 0.0 0.0
+startup empty A/cpp 0.0003 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+startup empty B/rust 0.0004 0.0 0.0001 0.0001 0.0 0.0 0.0 0.0001
+startup empty B/blood 0.0011 0.0001 0.0001 0.0 0.0 0.0001 0.0 0.0
+startup empty B/cpp 0.0003 0.0 0.0 0.0 0.0 0.0 0.0 0.0001
+startup empty C2/rust 0.0011 0.0001 0.0 0.0 0.0 0.0 0.0 0.0
+startup empty C2/blood 0.001 0.0002 0.0 0.0 0.0005 0.0001 0.0 0.0001
+startup empty C2/cpp 0.0004 0.0001 0.0001 0.0001 0.0 0.0 0.0 0.0

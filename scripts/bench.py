@@ -18,12 +18,13 @@ def run(session,sets,lanes):
                 lane,*flags=l.split('+')
                 env={k:v for k,v in os.environ.items() if k not in ('FRESH','BOXED','DESCEND','FLAT')}
                 for flag in flags:env[flag.rstrip('0')]='0' if flag.endswith('0') else '1'
+                lane,_,dataset=lane.partition('@')
                 path=exe(lane)
                 now=datetime.datetime.now(datetime.timezone.utc).isoformat()
                 load=os.getloadavg()
                 t=time.perf_counter_ns()
                 args=['range',str(-(1<<61)),str(1<<61)] if session=='range' else []
-                res=subprocess.run(['/usr/bin/time','-l',path,'build/'+name]+args,env=env,capture_output=True,text=True)
+                res=subprocess.run(['/usr/bin/time','-l',path,'build/'+(dataset or name)]+args,env=env,capture_output=True,text=True)
                 wall=time.perf_counter_ns()-t
                 if res.returncode:raise RuntimeError((l,res.stdout,res.stderr))
                 ns,out,_=parse(res.stdout)

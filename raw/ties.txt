@@ -1,0 +1,4 @@
+ok: built suite.main -> bench
+rust all sinks identical, trace caught ('m 0 1 2', 'm 2 1 2')
+cpp all sinks identical, trace caught ('m 0 1 2', 'm 2 1 2')
+blood all sinks identical, trace caught ('m 0 1 2', 'm 2 1 2')

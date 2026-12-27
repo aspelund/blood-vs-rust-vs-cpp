@@ -1,0 +1,18 @@
+   Compiling study-rust-b v0.1.0 (/workspace/blood-study/build/tmpg6u9e1y_)
+    Finished `release` profile [optimized] target(s) in 0.79s
+[check] rejected unhandled_failure: `std.Vec.insert` raises `std.NotFound`, which is not handled here — write `try ...`, or handle them with `catch` (suite.compile_patterns) at src/matcher.blood:50:9 (expr 88)
+  --> src/matcher.blood:50:9
+   |
+50 |         d.outputs[state.to_u64()].insert(0,id.to_u32())
+  hint: propagate it with `expr?` (and name it in the signature's `fails { ... }` row), or handle it here: `try { expr? } catch { std.NotFound { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused
+Traceback (most recent call last):
+  File "/workspace/blood-study/scripts/ties.py", line 12, in <module>
+    subprocess.run(['./make.sh'],cwd=d,env=buildenv(),check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['./make.sh']' returned non-zero exit status 1.
+   Compiling study-rust-b v0.1.0 (/workspace/blood-study/build/tmp8x295xyj)
+    Finished `release` profile [optimized] target(s) in 0.84s

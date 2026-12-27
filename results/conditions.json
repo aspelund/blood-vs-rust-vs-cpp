@@ -1,0 +1,310 @@
+[
+  {
+    "session": "C1",
+    "data": "paper",
+    "blocks": 11,
+    "processes": 33,
+    "min_load": 5.68505859375,
+    "max_load": 6.1103515625,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "C1",
+    "data": "sparse",
+    "blocks": 7,
+    "processes": 21,
+    "min_load": 6.1103515625,
+    "max_load": 6.1103515625,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "C2",
+    "data": "paper",
+    "blocks": 11,
+    "processes": 33,
+    "min_load": 15.88916015625,
+    "max_load": 16.22802734375,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "C2",
+    "data": "sparse",
+    "blocks": 7,
+    "processes": 21,
+    "min_load": 15.88916015625,
+    "max_load": 15.88916015625,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "confirm",
+    "data": "paper",
+    "blocks": 21,
+    "processes": 210,
+    "min_load": 11.33251953125,
+    "max_load": 14.154296875,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "controls",
+    "data": "paper",
+    "blocks": 11,
+    "processes": 99,
+    "min_load": 4.734375,
+    "max_load": 6.7880859375,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "controls",
+    "data": "sparse",
+    "blocks": 7,
+    "processes": 63,
+    "min_load": 6.7880859375,
+    "max_load": 6.8046875,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "initial",
+    "data": "paper",
+    "blocks": 21,
+    "processes": 63,
+    "min_load": 4.4462890625,
+    "max_load": 4.572265625,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "initial",
+    "data": "small",
+    "blocks": 11,
+    "processes": 33,
+    "min_load": 4.5703125,
+    "max_load": 4.5703125,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "isolated",
+    "data": "paper",
+    "blocks": 11,
+    "processes": 132,
+    "min_load": 11.2314453125,
+    "max_load": 11.7744140625,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "maintenance",
+    "data": "paper",
+    "blocks": 11,
+    "processes": 66,
+    "min_load": 16.45849609375,
+    "max_load": 17.86376953125,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "matched",
+    "data": "paper",
+    "blocks": 21,
+    "processes": 168,
+    "min_load": 4.734375,
+    "max_load": 5.14111328125,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "mechanism",
+    "data": "paper",
+    "blocks": 11,
+    "processes": 66,
+    "min_load": 6.1103515625,
+    "max_load": 10.1220703125,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "mechanism",
+    "data": "sparse",
+    "blocks": 7,
+    "processes": 42,
+    "min_load": 10.1220703125,
+    "max_load": 11.23291015625,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "order",
+    "data": "periodic",
+    "blocks": 11,
+    "processes": 99,
+    "min_load": 11.0439453125,
+    "max_load": 11.0439453125,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "order",
+    "data": "jumbled",
+    "blocks": 11,
+    "processes": 99,
+    "min_load": 11.0439453125,
+    "max_load": 11.2001953125,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "order",
+    "data": "sorted",
+    "blocks": 11,
+    "processes": 99,
+    "min_load": 11.2001953125,
+    "max_load": 11.74462890625,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "passes",
+    "data": "pass1",
+    "blocks": 7,
+    "processes": 63,
+    "min_load": 15.2783203125,
+    "max_load": 15.2783203125,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "passes",
+    "data": "pass3",
+    "blocks": 7,
+    "processes": 63,
+    "min_load": 15.2783203125,
+    "max_load": 15.9765625,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "passes",
+    "data": "pass10",
+    "blocks": 7,
+    "processes": 63,
+    "min_load": 15.9765625,
+    "max_load": 15.9765625,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "permuted",
+    "data": "periodic",
+    "blocks": 15,
+    "processes": 405,
+    "min_load": 10.20458984375,
+    "max_load": 11.33251953125,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "range",
+    "data": "paper",
+    "blocks": 11,
+    "processes": 33,
+    "min_load": 17.86376953125,
+    "max_load": 18.03466796875,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "selection",
+    "data": "paper",
+    "blocks": 21,
+    "processes": 252,
+    "min_load": 15.33740234375,
+    "max_load": 15.88916015625,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "startup",
+    "data": "empty",
+    "blocks": 11,
+    "processes": 99,
+    "min_load": 10.20458984375,
+    "max_load": 10.20458984375,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "validation",
+    "data": "held",
+    "blocks": 11,
+    "processes": 132,
+    "min_load": 12.46630859375,
+    "max_load": 13.8154296875,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "validation",
+    "data": "dna",
+    "blocks": 11,
+    "processes": 132,
+    "min_load": 11.91357421875,
+    "max_load": 12.46630859375,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "validation",
+    "data": "small",
+    "blocks": 11,
+    "processes": 132,
+    "min_load": 11.91357421875,
+    "max_load": 11.91357421875,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  },
+  {
+    "session": "validation",
+    "data": "large",
+    "blocks": 11,
+    "processes": 132,
+    "min_load": 9.583984375,
+    "max_load": 11.91357421875,
+    "thermal": [
+      "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    ]
+  }
+]

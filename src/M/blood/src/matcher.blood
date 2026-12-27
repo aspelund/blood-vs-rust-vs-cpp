@@ -1,0 +1,73 @@
+namespace suite
+
+// Zero names the root and doubles as the missing-edge sentinel while
+// inserting patterns. Terminal IDs stay in insertion order, including ties.
+priv struct State {
+    next: [u64; 256] = [0; 256]
+    ids: Vec<u64> = []
+    failure: u64 = 0
+    suffix: u64 = 0
+}
+
+@derive(Copy, Eq)
+priv struct Hit {
+    id: u64
+    start: u64
+    end: u64
+}
+
+priv fn compile_patterns(patterns: Vec<Vec<u8>>) -> Vec<State> {
+    let states: Vec<State> = [State {}]
+    for id in 0..patterns.len() {
+        let current: u64 = 0
+        for byte in patterns[id] {
+            let symbol = byte.to_u64()
+            if states[current].next[symbol] == 0 {
+                let child = states.len()
+                states.push(State {})
+                states[current].next[symbol] = child
+            }
+            current = states[current].next[symbol]
+        }
+        states[current].ids.push(id)
+    }
+
+    // Complete transitions breadth first. The failure row is always ready
+    // when visiting a state. Link only terminal suffixes to avoid copying IDs.
+    let queue: Vec<u64> = [0]
+    let head: u64 = 0
+    while head < queue.len() {
+        let parent = queue[head]
+        head += 1
+        let fallback = states[parent].failure
+        for symbol in 0..256 {
+            let child = states[parent].next[symbol]
+            let target: u64 = if parent == 0 { 0 } else { states[fallback].next[symbol] }
+            if child == 0 {
+                states[parent].next[symbol] = target
+            } else {
+                let suffix = if states[target].ids.is_empty() { states[target].suffix } else { target }
+                states[child].failure = target
+                states[child].suffix = suffix
+                queue.push(child)
+            }
+        }
+    }
+    states
+}
+
+priv fn scan(states: Vec<State>, patterns: Vec<Vec<u8>>, hay: [u8]) -> Vec<Hit> {
+    let hits: Vec<Hit> = []
+    let current: u64 = 0
+    for i in 0..hay.len() {
+        current = states[current].next[hay[i].to_u64()]
+        let output = current
+        while output != 0 {
+            for id in states[output].ids {
+                hits.push(Hit { id, start: i + 1 - patterns[id].len(), end: i + 1 })
+            }
+            output = states[output].suffix
+        }
+    }
+    hits
+}

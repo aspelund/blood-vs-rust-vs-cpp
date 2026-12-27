@@ -1,0 +1,2 @@
+Firefox 162.0.1 1280 passed
+Firefox 162.0.1 375 passed

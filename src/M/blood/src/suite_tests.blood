@@ -1,0 +1,46 @@
+namespace suite
+
+test "duplicate, overlapping and proper suffix matches follow protocol order" {
+    let patterns: Vec<Vec<u8>> = [b"a", b"aa", b"a"]
+    let states = compile_patterns(patterns)
+    let hits = scan(states, patterns, b"aa")
+    assert hits.len() == 5
+    assert hits[0] == Hit { id: 0, start: 0, end: 1 }
+    assert hits[1] == Hit { id: 2, start: 0, end: 1 }
+    assert hits[2] == Hit { id: 1, start: 0, end: 2 }
+    assert hits[3] == Hit { id: 0, start: 1, end: 2 }
+    assert hits[4] == Hit { id: 2, start: 1, end: 2 }
+}
+
+test "fold includes high half of full product" {
+    assert fold(std.u64.MAX, 2) == std.u64.MAX
+}
+
+test "signed ordering across zero with replacement and deletion" {
+    let input = Fixture {
+        patterns: [], hay: [], repeats: 1, keys: [],
+        inserts: [
+            Entry { key: 0, value: 7 }, Entry { key: std.i64.MAX, value: 3 },
+            Entry { key: std.i64.MIN, value: 4 }, Entry { key: -1, value: 1 },
+            Entry { key: -1, value: 2 }
+        ],
+        queries: [-1, 0, 1], removals: [0, 0]
+    }
+    let report = Report { tracing: true }
+    provide { std.sys.Host } { map_workload(input, mut report, .None) }
+    assert report.events == "i 0\ni 0\ni 0\ni 0\ni 1\ng 2\ng 7\ng 0\nr 7\nr 0\nw -9223372036854775808 4\nw -1 2\nw 9223372036854775807 3\n"
+}
+
+test "range includes both endpoints in signed order and wraps" {
+    let tree: std.BTreeMap<i64, u64> = std.BTreeMap.new()
+    tree.insert(0, 7)
+    tree.insert(1, 123)
+    tree.insert(-1, 32)
+    tree.insert(-2, 456)
+    let selected = range_summary(tree, Bounds { low: -1, high: 0 })
+    assert selected.count == 2
+    assert selected.checksum == 968
+    let reversed = range_summary(tree, Bounds { low: 0, high: -1 })
+    assert reversed.count == 0
+    assert reversed.checksum == 0
+}

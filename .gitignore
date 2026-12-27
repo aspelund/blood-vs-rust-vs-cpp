@@ -4,3 +4,4 @@
 **/bench
 __pycache__/
 *.dSYM/
+/build-replay.*/

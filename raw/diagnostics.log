@@ -1,0 +1,6 @@
+150000 114211 deep traces passed
+150000 150000 deep traces passed
+['sanA'] 104 cases 220205 events each. trace + nontrace PASS
+['sanB'] 104 cases 220205 events each. trace + nontrace PASS
+['sanC1'] 104 cases 220205 events each. trace + nontrace PASS
+['sanC2'] 104 cases 220205 events each. trace + nontrace PASS
